@@ -5,3 +5,9 @@ updates:
     directory: "/" # Location of package manifests
     schedule:
       interval: "weekly"
+    groups:
+      actions:
+        patterns: ["*"]
+    # Updates to the CI alone do not need a new release
+    commit-message:
+      prefix: "[no release]"
