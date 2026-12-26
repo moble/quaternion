@@ -35,7 +35,7 @@ docs = [
 ]
 
 [build-system]
-requires = ["hatchling", "setuptools>=61", "wheel", "numpy>=2.0,<3"]
+requires = ["setuptools>=77.0.3", "numpy>=2.0,<3"]
 build-backend = "setuptools.build_meta"
 
 [tool.hatch.envs.default]
@@ -59,9 +59,6 @@ dependencies = [
 # Run these as `hatch run docs:build` or `hatch run docs:serve`
 build = "mkdocs build --clean"
 serve = "mkdocs serve --dev-addr localhost:8000"
-
-[tool.hatch.version]
-path = "src/quaternion/__init__.py"
 
 [tool.setuptools.dynamic]
 version = {attr = "quaternion.__version__"}
