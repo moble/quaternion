@@ -246,7 +246,7 @@ extern "C" {
   static NPY_INLINE void quaternion_rotate_vector_and_normalize(quaternion q, double v[], double vprime[]) {
     // This applies the algorithm described above, but also includes normalization of the quaternion.
     double w[3];
-    double m = q.x*q.x+q.y*q.y+q.z*q.z;
+    double m = q.w*q.w+q.x*q.x+q.y*q.y+q.z*q.z;
     _sv_plus_rxv(q, v, w);
     _v_plus_2rxvprime_over_m(q, v, w, 2/m, vprime);
     return;
