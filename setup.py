@@ -30,8 +30,7 @@ extensions = [
         depends=[
             "src/quaternion.c",
             "src/quaternion.h",
-            "src/numpy_quaternion.c",
-            "src/npy_2_compat.h"
+            "src/numpy_quaternion.c"
         ],
         include_dirs=[
             np.get_include(),
