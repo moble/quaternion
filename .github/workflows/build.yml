@@ -34,7 +34,7 @@ jobs:
       - uses: actions/setup-python@v7
         name: Install Python
         with:
-          python-version: '3.14'
+          python-version: '3.15'
 
       - name: Bump version
         id: get_version
@@ -73,11 +73,9 @@ jobs:
       CIBW_TEST_REQUIRES: pytest pytest-cov
       CIBW_TEST_COMMAND: "pytest {project}/tests --durations=0"
       CIBW_SKIP: "*-musllinux*"
-      # Exclude python versions not supported by numpy: cp36-* cp37-* cp38-* cp39-* pp*
+      # The python versions are limited by `requires-python` in pyproject.toml
       # Exclude musllinux builds: *-musllinux*
-      # Exclude python versions not yet supported by numba: cp313-*
       # https://numpy.org/neps/nep-0029-deprecation_policy.html
-      # https://numba.readthedocs.io/en/stable/user/installing.html#numba-support-info
 
     steps:
       - name: "Check out code"
@@ -88,7 +86,7 @@ jobs:
       - uses: actions/setup-python@v7
         name: Install Python
         with:
-          python-version: '3.14'
+          python-version: '3.15'
 
       - name: Update versions
         shell: bash
@@ -124,7 +122,7 @@ jobs:
       - uses: actions/setup-python@v7
         name: Install Python
         with:
-          python-version: '3.14'
+          python-version: '3.15'
 
       - name: Update versions
         shell: bash
@@ -191,7 +189,7 @@ jobs:
       - uses: actions/setup-python@v7
         name: Install Python
         with:
-          python-version: '3.14'
+          python-version: '3.15'
 
       - name: Install Hatch
         shell: bash
