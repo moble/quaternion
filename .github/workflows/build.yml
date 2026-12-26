@@ -53,7 +53,7 @@ jobs:
 
   build_wheels:
     needs: get_new_version
-    name: Build wheels on ${{ matrix.os }} for ${{matrix.archs}}
+    name: Build wheels on ${{ matrix.os }}
 
     runs-on: ${{ matrix.os }}
 
@@ -64,21 +64,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-        archs: ["auto"]
-        include:
-          - os: ubuntu-latest
-            archs: "aarch64"
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]
 
     env:
-      CIBW_ARCHS: ${{matrix.archs}}
+      CIBW_ARCHS: "auto64"
       CIBW_ARCHS_MACOS: "x86_64 universal2 arm64"
-      CIBW_MANYLINUX_AARCH64_IMAGE: "manylinux_2_28"  # Probably remove this after ~June 2025
       CIBW_BEFORE_BUILD: python -c "print(('#'*130+'\n')*10)" && python -m pip install "numpy>=2.0,<3"
       CIBW_TEST_REQUIRES: pytest pytest-cov
       CIBW_TEST_COMMAND: "pytest {project}/tests --durations=0"
-      CIBW_SKIP: "*-win32 *-manylinux_i686 cp38-* cp39-* *-musllinux*"
-      # Exclude 32-bit builds: *-win32 *-manylinux_i686
+      CIBW_SKIP: "*-musllinux*"
       # Exclude python versions not supported by numpy: cp36-* cp37-* cp38-* cp39-* pp*
       # Exclude musllinux builds: *-musllinux*
       # Exclude python versions not yet supported by numba: cp313-*
@@ -86,13 +80,6 @@ jobs:
       # https://numba.readthedocs.io/en/stable/user/installing.html#numba-support-info
 
     steps:
-      - name: Set up QEMU
-        if: matrix.archs == 'aarch64'
-        id: qemu
-        uses: docker/setup-qemu-action@v3
-        with:
-          platforms: arm64
-
       - name: "Check out code"
         uses: actions/checkout@v7
         with:
@@ -117,7 +104,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: wheels-${{ matrix.os }}-${{ matrix.archs }}
+          name: wheels-${{ matrix.os }}
           path: ./wheelhouse/*.whl
 
 
