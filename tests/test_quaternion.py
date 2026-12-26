@@ -4,6 +4,7 @@
 from __future__ import print_function, division, absolute_import
 import os
 import operator
+import sys
 
 import math
 import numpy as np
@@ -533,6 +534,18 @@ def test_quaternion_nonzero(Qs):
         assert not q.nonzero()
     for q in Qs[Qs_nonzero]:
         assert q.nonzero()
+
+
+def test_quaternion_hash(Qs):
+    for q in Qs[Qs_nonnan]:
+        assert hash(q) == hash(quaternion.quaternion(q.w, q.x, q.y, q.z))
+    # These are equal, so their hashes must be too
+    assert hash(quaternion.quaternion(0.0, 1.0, 0.0, 0.0)) == hash(quaternion.quaternion(-0.0, 1.0, -0.0, 0.0))
+    # Hashes should use every bit that python provides, even where a C `long` is narrower (64-bit Windows)
+    hashes = np.array([hash(quaternion.quaternion(w, 0.1, 0.2, 0.3)) for w in range(100)], dtype=np.int64)
+    large = 2 ** (sys.hash_info.width - 4)
+    assert len(np.unique(hashes)) == len(hashes)
+    assert np.any(hashes > large) and np.any(hashes < -large)
 
 
 def test_quaternion_isnan(Qs):

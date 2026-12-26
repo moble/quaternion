@@ -812,18 +812,19 @@ _newpy_HashDouble(PyObject *NPY_UNUSED(ignored), double val)
 #endif
 
 
-static long
+static Py_hash_t
 pyquaternion_hash(PyObject *o)
 {
   quaternion q = ((PyQuaternion *)o)->obval;
-  long value = 0x456789;
-  value = (10000004 * value) ^ _newpy_HashDouble(o, q.w);
-  value = (10000004 * value) ^ _newpy_HashDouble(o, q.x);
-  value = (10000004 * value) ^ _newpy_HashDouble(o, q.y);
-  value = (10000004 * value) ^ _newpy_HashDouble(o, q.z);
-  if (value == -1)
-    value = -2;
-  return value;
+  // The arithmetic is unsigned because overflow is expected, and is only well defined for unsigned types
+  Py_uhash_t value = 0x456789;
+  value = (10000004 * value) ^ (Py_uhash_t)_newpy_HashDouble(o, q.w);
+  value = (10000004 * value) ^ (Py_uhash_t)_newpy_HashDouble(o, q.x);
+  value = (10000004 * value) ^ (Py_uhash_t)_newpy_HashDouble(o, q.y);
+  value = (10000004 * value) ^ (Py_uhash_t)_newpy_HashDouble(o, q.z);
+  if (value == (Py_uhash_t)-1)
+    value = (Py_uhash_t)-2;
+  return (Py_hash_t)value;
 }
 
 static PyObject *
