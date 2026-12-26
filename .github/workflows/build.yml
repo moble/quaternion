@@ -27,6 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       new_version: ${{ steps.get_version.outputs.new_version }}
+      prerelease: ${{ steps.get_version.outputs.prerelease }}
     steps:
       - uses: actions/checkout@v5
 
@@ -35,28 +36,19 @@ jobs:
         with:
           python-version: '3.14'
 
-      - name: Install Hatch
-        shell: bash
-        run: python -m pip install --disable-pip-version-check --upgrade hatch
-
       - name: Bump version
         id: get_version
         shell: bash
         env:
-          github_event_head_commit_message: ${{ github.event.head_commit.message }}
+          # Only the messages of pushed commits are used; pull requests are built with a patch bump.
+          COMMIT_MESSAGES: ${{ github.event_name == 'push' && toJSON(github.event.commits.*.message) || '[]' }}
         run: |
-          # Note: The following line reads the HEAD commit message to look for an indication of how
-          # to bump the version number.  Specifically, if `#patch`, `#minor`, or `#major` is present
-          # in the commit message, it bumps the corresponding version number.  Those can also be
-          # prepended as `#premajor`, etc., to add/bump the prerelease modifier.  If none of those
-          # are present, `#patch` is assumed — that is, the lowest-significance number is
-          # incremented.  See the documentation of the `hatch version` command for details.
-          export version_bump_rule=$(python .github/scripts/parse_bump_rule.py)
-          echo "version_bump_rule: '${version_bump_rule}'"
-          hatch version "${version_bump_rule}"
-          export new_version=$(TERM="unknown" hatch version)
-          echo "new_version: '${new_version}'"
-          echo "new_version=${new_version}" >> "$GITHUB_OUTPUT"  # Save variable for later steps
+          # Note: The commit messages are searched for an indication of how to bump the version
+          # number.  If `#major`, `#minor`, or `#patch` is present, the corresponding number is
+          # bumped; adding `#dev` makes it a development release.  If none of those are present,
+          # `#patch` is assumed — that is, the lowest-significance number is incremented.  See the
+          # docstring in the script for details.
+          python .github/scripts/bump_version.py
 
 
   build_wheels:
@@ -251,7 +243,7 @@ jobs:
           tag_name: v${{ needs.get_new_version.outputs.new_version }}
           name: Release v${{ needs.get_new_version.outputs.new_version }}
           draft: false
-          prerelease: false
+          prerelease: ${{ needs.get_new_version.outputs.prerelease == 'true' }}
 
       - name: Publish to PyPI
         if: "!contains(github.event.head_commit.message, '[no pypi]')"
