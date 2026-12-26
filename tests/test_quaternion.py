@@ -18,10 +18,6 @@ except:
     has_scipy = False
 
 
-from sys import platform
-on_windows = ('win' in platform.lower() and not 'darwin' in platform.lower())
-
-
 eps = np.finfo(float).eps
 
 
@@ -552,6 +548,7 @@ def test_quaternion_isnan(Qs):
 def test_quaternion_isinf(Qs):
     assert not Qs[q_0].isinf()  # Do this one explicitly, to not use circular logic
     assert not Qs[q_1].isinf()  # Do this one explicitly, to not use circular logic
+    assert not Qs[q_nan1].isinf()  # Do this one explicitly, to not use circular logic
     assert Qs[q_inf1].isinf()  # Do this one explicitly, to not use circular logic
     assert Qs[q_minf1].isinf()  # Do this one explicitly, to not use circular logic
     for q in Qs[Qs_inf]:
@@ -640,10 +637,7 @@ def test_quaternion_absolute(Qs):
     for q in Qs[Qs_nan]:
         assert np.isnan(q.abs())
     for q in Qs[Qs_inf]:
-        if on_windows:
-            assert np.isinf(q.abs()) or np.isnan(q.abs())
-        else:
-            assert np.isinf(q.abs())
+        assert np.isinf(q.abs())
     for q, a in [(Qs[q_0], 0.0), (Qs[q_1], 1.0), (Qs[x], 1.0), (Qs[y], 1.0), (Qs[z], 1.0),
                  (Qs[Q], np.sqrt(Qs[Q].w ** 2 + Qs[Q].x ** 2 + Qs[Q].y ** 2 + Qs[Q].z ** 2)),
                  (Qs[Qbar], np.sqrt(Qs[Q].w ** 2 + Qs[Q].x ** 2 + Qs[Q].y ** 2 + Qs[Q].z ** 2))]:
@@ -654,10 +648,7 @@ def test_quaternion_norm(Qs):
     for q in Qs[Qs_nan]:
         assert np.isnan(q.norm())
     for q in Qs[Qs_inf]:
-        if on_windows:
-            assert np.isinf(q.norm()) or np.isnan(q.norm())
-        else:
-            assert np.isinf(q.norm())
+        assert np.isinf(q.norm())
     for q, a in [(Qs[q_0], 0.0), (Qs[q_1], 1.0), (Qs[x], 1.0), (Qs[y], 1.0), (Qs[z], 1.0),
                  (Qs[Q], Qs[Q].w ** 2 + Qs[Q].x ** 2 + Qs[Q].y ** 2 + Qs[Q].z ** 2),
                  (Qs[Qbar], Qs[Q].w ** 2 + Qs[Q].x ** 2 + Qs[Q].y ** 2 + Qs[Q].z ** 2)]:
